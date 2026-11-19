@@ -520,20 +520,13 @@ export default function QuoteEditor({ initial }: { initial: QuoteRow }) {
         </div>
       ) : null}
 
-      <div className="flex items-center justify-between gap-2 sticky bottom-4 z-10">
-        <button
-          type="button"
-          onClick={remove}
-          disabled={deleting || saving}
-          className="inline-flex items-center gap-1 h-11 px-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/40 text-red-300 text-sm"
-        >
-          <Trash2 className="h-4 w-4" /> 견적서 삭제
-        </button>
+      {/* 저장만 화면 아래에 따라다니고, 삭제는 맨 아래 제자리에 둔다 (반투명 버튼이 표 위에 떠 있던 문제) */}
+      <div className="flex justify-end sticky bottom-4 z-10 pointer-events-none">
         <button
           type="button"
           onClick={save}
           disabled={saving}
-          className="inline-flex items-center gap-1.5 h-11 px-6 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:bg-orange-500/40 text-white text-sm font-semibold shadow-lg"
+          className="pointer-events-auto inline-flex items-center gap-1.5 h-11 px-6 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:bg-orange-500/40 text-white text-sm font-semibold shadow-lg"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -541,6 +534,17 @@ export default function QuoteEditor({ initial }: { initial: QuoteRow }) {
             <Save className="h-4 w-4" />
           )}
           저장
+        </button>
+      </div>
+
+      <div className="pt-4 border-t border-white/5">
+        <button
+          type="button"
+          onClick={remove}
+          disabled={deleting || saving}
+          className="inline-flex items-center gap-1 h-10 px-4 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/40 text-red-300 text-sm"
+        >
+          <Trash2 className="h-4 w-4" /> 견적서 삭제
         </button>
       </div>
     </div>
