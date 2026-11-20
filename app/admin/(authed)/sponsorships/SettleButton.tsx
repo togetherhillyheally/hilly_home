@@ -7,11 +7,13 @@ import { Loader2 } from "lucide-react";
 
 export default function SettleButton({
   broadcastId,
+  recipientUserId,
   title,
   net,
   disabled,
 }: {
   broadcastId: string;
+  recipientUserId: string;
   title: string;
   net: number;
   disabled?: boolean;
@@ -23,7 +25,7 @@ export default function SettleButton({
   const run = async () => {
     if (
       !window.confirm(
-        `'${title}' 후원 정산을 완료 처리할까요?\n\n실지급액 ${net.toLocaleString()}원을 도전자 계좌로 이체한 뒤 눌러주세요. 되돌릴 수 없어요.`
+        `'${title}' 후원 정산을 완료 처리할까요?\n\n실지급액 ${net.toLocaleString()}원을 받는 사람 계좌로 이체한 뒤 눌러주세요. 되돌릴 수 없어요.`
       )
     )
       return;
@@ -32,7 +34,7 @@ export default function SettleButton({
       const res = await fetch("/api/admin/broadcast-settlements", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ broadcastId }),
+        body: JSON.stringify({ broadcastId, recipientUserId }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) {

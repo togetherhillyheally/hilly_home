@@ -25,8 +25,16 @@ type BroadcastRow = {
   sponsor_count: number;
   ended_at: string | null;
 };
+type SponsorshipRow = {
+  broadcast_id: string;
+  recipient_user_id: string | null;
+  recipient_name: string | null;
+  amount: number;
+  status: "paid" | "refunded";
+};
 type SettlementRow = {
   broadcast_id: string;
+  host_user_id: string;
   gross_amount: number;
   fee_amount: number;
   net_amount: number;
@@ -57,7 +65,7 @@ function fmtDate(iso: string | null): string {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** 후원 정산 — 방송별 결제 완료 합계 → 수수료 제하고 도전자 계좌로 이체 후 [정산 완료] */
+/** 후원(응원금) 정산 — (방송, 받는 사람)별 결제 완료 합계 → 수수료 제하고 받는 사람 계좌로 이체 후 [정산 완료] */
 export default async function SponsorshipsPage() {
   const { rows: orders } = await adminList<OrderRow>(
     "payment_orders?select=id,user_id,broadcast_id,amount,status,created_at,metadata&type=eq.sponsorship&order=created_at.desc&limit=500"
@@ -69,13 +77,25 @@ export default async function SponsorshipsPage() {
     adminList<BroadcastRow>(
       `broadcasts?select=id,title,slug,kind,status,host_user_id,sponsor_total,sponsor_count,ended_at&id=in.(${inBc})`
     ),
-    adminList<SettlementRow>("broadcast_settlements?select=broadcast_id,gross_amount,fee_amount,net_amount,paid_at"),
+    adminList<SettlementRow>(
+      "broadcast_settlements?select=broadcast_id,host_user_id,gross_amount,fee_amount,net_amount,paid_at"
+    ),
     adminList<{ sponsor_fee_rate: number; sponsor_payments_enabled: boolean }>(
       "payment_settings?select=sponsor_fee_rate,sponsor_payments_enabled&id=eq.true"
     ),
   ]);
 
-  const hostIds = Array.from(new Set(broadcasts.map((b) => b.host_user_id)));
+  // 받는 사람별 집계는 승인된 응원금(broadcast_sponsorships) 기준 — 중계 하나에 받는 사람이 여러 명일 수 있다
+  const { rows: sponsorships } = await adminList<SponsorshipRow>(
+    `broadcast_sponsorships?select=broadcast_id,recipient_user_id,recipient_name,amount,status&broadcast_id=in.(${inBc})&limit=5000`
+  );
+  const hostIds = Array.from(
+    new Set([
+      ...broadcasts.map((b) => b.host_user_id),
+      ...(sponsorships.map((s) => s.recipient_user_id).filter(Boolean) as string[]),
+      ...settlements.map((s) => s.host_user_id),
+    ])
+  );
   const userIds = Array.from(new Set([...hostIds, ...orders.map((o) => o.user_id)]));
   const [{ rows: accounts }, { rows: profiles }] = await Promise.all([
     adminList<AccountRow>(
@@ -86,25 +106,35 @@ export default async function SponsorshipsPage() {
 
   const feeRate = Number(settingsRows[0]?.sponsor_fee_rate ?? 0.1);
   const paymentsEnabled = settingsRows[0]?.sponsor_payments_enabled === true;
-  const settlementByBc = new Map(settlements.map((s) => [s.broadcast_id, s]));
+  const settlementByKey = new Map(settlements.map((s) => [`${s.broadcast_id}:${s.host_user_id}`, s]));
   const accountByUser = new Map(accounts.map((a) => [a.user_id, a]));
   const nickById = new Map(profiles.map((p) => [p.id, p.nickname ?? "이름 없음"]));
 
   const queue = broadcasts
-    .map((b) => {
-      const paid = orders.filter((o) => o.broadcast_id === b.id && o.status === "paid");
-      const gross = paid.reduce((s, o) => s + o.amount, 0);
-      const fee = Math.floor(gross * feeRate);
-      return {
-        b,
-        paidCount: paid.length,
-        gross,
-        fee,
-        net: gross - fee,
-        settlement: settlementByBc.get(b.id) ?? null,
-        account: accountByUser.get(b.host_user_id) ?? null,
-        hostNickname: nickById.get(b.host_user_id) ?? "이름 없음",
-      };
+    .flatMap((b) => {
+      const mine = sponsorships.filter((s) => s.broadcast_id === b.id);
+      const recipientIds = Array.from(
+        new Set([
+          ...(mine.map((s) => s.recipient_user_id ?? b.host_user_id) as string[]),
+          ...settlements.filter((s) => s.broadcast_id === b.id).map((s) => s.host_user_id),
+        ])
+      );
+      return recipientIds.map((rid) => {
+        const paid = mine.filter((s) => (s.recipient_user_id ?? b.host_user_id) === rid && s.status === "paid");
+        const gross = paid.reduce((sum, s) => sum + s.amount, 0);
+        const fee = Math.floor(gross * feeRate);
+        return {
+          b,
+          recipientId: rid,
+          paidCount: paid.length,
+          gross,
+          fee,
+          net: gross - fee,
+          settlement: settlementByKey.get(`${b.id}:${rid}`) ?? null,
+          account: accountByUser.get(rid) ?? null,
+          hostNickname: paid.find((s) => s.recipient_name)?.recipient_name ?? nickById.get(rid) ?? "이름 없음",
+        };
+      });
     })
     .filter((q) => q.gross > 0 || q.settlement)
     .sort((a, b) => (a.settlement === b.settlement ? 0 : a.settlement ? 1 : -1));
@@ -122,7 +152,7 @@ export default async function SponsorshipsPage() {
 
       <SponsorSettingsEditor rate={feeRate} paymentsEnabled={paymentsEnabled} />
 
-      <h2 className="text-sm font-semibold text-white mb-2">정산 큐 (방송별)</h2>
+      <h2 className="text-sm font-semibold text-white mb-2">정산 큐 (방송 · 받는 사람별)</h2>
       {queue.length === 0 ? (
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-10 text-center text-sm text-gray-500 mb-8">
           아직 결제 완료된 후원이 없어요.
@@ -133,7 +163,7 @@ export default async function SponsorshipsPage() {
             <thead className="bg-white/[0.03] text-left text-xs text-gray-400">
               <tr>
                 <th className="px-3 py-2.5 font-medium">방송</th>
-                <th className="px-3 py-2.5 font-medium">도전자 · 계좌</th>
+                <th className="px-3 py-2.5 font-medium">받는 사람 · 계좌</th>
                 <th className="px-3 py-2.5 font-medium text-right">건수</th>
                 <th className="px-3 py-2.5 font-medium text-right">총액</th>
                 <th className="px-3 py-2.5 font-medium text-right">수수료</th>
@@ -143,7 +173,7 @@ export default async function SponsorshipsPage() {
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
               {queue.map((q) => (
-                <tr key={q.b.id} className="hover:bg-white/[0.02]">
+                <tr key={`${q.b.id}:${q.recipientId}`} className="hover:bg-white/[0.02]">
                   <td className="px-3 py-2.5">
                     <span className="block font-semibold text-white">{q.b.title}</span>
                     <span className="block text-xs text-gray-500">
@@ -173,7 +203,8 @@ export default async function SponsorshipsPage() {
                     ) : (
                       <SettleButton
                         broadcastId={q.b.id}
-                        title={q.b.title}
+                        recipientUserId={q.recipientId}
+                        title={`${q.b.title} · ${q.hostNickname}`}
                         net={q.net}
                         disabled={q.b.status === "live" || !q.account}
                       />
