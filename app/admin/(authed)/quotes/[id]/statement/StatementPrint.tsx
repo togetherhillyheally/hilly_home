@@ -79,7 +79,7 @@ export default function StatementPrint({ quote }: { quote: QuoteRow }) {
         }
       `}</style>
 
-      <section className="mx-auto my-4 print:my-0 max-w-[210mm] bg-white shadow-sm print:shadow-none p-10 print:p-0 text-[11px]">
+      <section className="mx-auto my-4 print:my-0 max-w-[210mm] print:max-w-none print:w-full bg-white shadow-sm print:shadow-none p-10 print:p-0 text-[11px]">
         <h1 className="text-center text-[28px] font-black tracking-[0.5em] mb-1">
           거래명세서
         </h1>
