@@ -473,9 +473,6 @@ export default function HillyheallyHomepage() {
               </div>
               <p className="text-gray-400 text-sm">상호명: 주식회사 힐리힐리</p>
               <p className="text-gray-400 text-sm">대표자: 박준섭</p>
-              <p className="text-gray-400 text-sm">
-                주소: 서울시 서초구 서초중앙로 123, 지하 1층 1003호
-              </p>
               <p className="text-gray-400 text-sm">사업자번호: 720-86-03798</p>
               <p className="text-gray-400 text-sm">
                 Tel: 1800-5191 FAX: 02-6455-6023
