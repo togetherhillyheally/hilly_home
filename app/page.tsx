@@ -481,6 +481,29 @@ export default function HillyheallyHomepage() {
                 Mail: service@hillyheally.com
               </p>
             </div>
+            {/* 회사가 운영하는 서비스 — 외부 심사자도 읽을 수 있게 영문을 함께 적는다 */}
+            <div className="md:ml-auto">
+              <p className="text-sm font-semibold text-white mb-3">
+                운영 서비스 (Our services)
+              </p>
+              <p className="text-gray-400 text-sm">
+                <a
+                  href="https://100mileproject.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white underline underline-offset-4 hover:text-gray-300 transition-colors"
+                >
+                  100 Mile Project
+                </a>
+              </p>
+              <p className="text-gray-400 text-sm mt-1">
+                트레일, 울트라 러너를 위한 훈련 앱
+              </p>
+              <p className="text-gray-400 text-sm">
+                Training app for trail and ultra runners, operated by Hilly
+                Heally Inc.
+              </p>
+            </div>
           </div>
           <div className="border-t border-white/[0.05] mt-8 pt-8 text-center text-gray-400">
             <p className="text-sm">
