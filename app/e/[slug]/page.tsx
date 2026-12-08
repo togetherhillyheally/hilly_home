@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { adminList } from "@/lib/admin-rest";
 import StampMap, { type StampPoint } from "@/components/admin/StampMap";
-import { STAMP_BRIEFS } from "@/lib/stamp-briefs";
+import { STAMP_BRIEFS, type StampBrief } from "@/lib/stamp-briefs";
 
 export const dynamic = "force-dynamic";
 
@@ -25,13 +25,53 @@ type Trail = {
   end_lng: number | null;
 };
 
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+
+/** 링크 미리보기 그림 — 출발(초록 S), 도착(빨강 E), 포인트(점수 지도 푸시아)를 찍은 Mapbox 정적 지도 1200x630 */
+async function ogMapUrl(brief: StampBrief): Promise<string | null> {
+  if (!MAPBOX_TOKEN) return null;
+  const { rows: trails } = await adminList<Trail>(
+    `trails?select=id,name,points_reveal,bounds,start_lat,start_lng,end_lat,end_lng&id=eq.${brief.trailId}`
+  );
+  const trail = trails[0];
+  if (!trail) return null;
+  const hidden = trail.points_reveal === "on_start" && !brief.revealPoints;
+  const { rows: points } = hidden
+    ? { rows: [] as StampPoint[] }
+    : await adminList<StampPoint>(`stamp_points?select=id,title,lng,lat&trail_id=eq.${trail.id}`);
+  const f = (n: number) => n.toFixed(5);
+  const pins = points
+    .filter((p) => !p.title.startsWith("출발"))
+    .map((p) => `pin-s+e879f9(${f(p.lng)},${f(p.lat)})`);
+  if (trail.start_lat != null && trail.start_lng != null) pins.push(`pin-l-s+22c55e(${f(trail.start_lng)},${f(trail.start_lat)})`);
+  if (trail.end_lat != null && trail.end_lng != null) pins.push(`pin-l-e+dc2f55(${f(trail.end_lng)},${f(trail.end_lat)})`);
+  if (pins.length === 0) return null;
+  return `https://api.mapbox.com/styles/v1/mapbox/outdoors-v12/static/${pins.join(",")}/auto/600x315@2x?padding=48&access_token=${MAPBOX_TOKEN}`;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const brief = STAMP_BRIEFS[slug];
+  if (!brief) return { title: "힐리힐리", robots: { index: false, follow: false } };
+  const title = brief.title;
+  const description = `${brief.lead.replace(/\*\*|__/g, "")} ${brief.facts
+    .filter((x) => x.label === "집결")
+    .map((x) => `집결 ${x.value.replace(/\*\*|__/g, "")}`)
+    .join("")}`.trim();
+  const image = await ogMapUrl(brief).catch(() => null);
   return {
-    title: brief ? brief.title : "힐리힐리",
-    description: brief?.lead.replace(/\*\*|__/g, ""),
+    title,
+    description,
     robots: { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      url: `/e/${slug}`,
+      siteName: "Hilly Heally",
+      type: "website",
+      images: image ? [{ url: image, width: 1200, height: 630, alt: `${title} 지도` }] : undefined,
+    },
+    twitter: { card: "summary_large_image", title, description, images: image ? [image] : undefined },
   };
 }
 
