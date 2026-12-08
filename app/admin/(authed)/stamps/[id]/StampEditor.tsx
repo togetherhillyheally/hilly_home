@@ -59,7 +59,7 @@ export type StampPointRow = {
   quiz_question: string | null;
   quiz_choices: string[] | null;
   quiz_answer_index: number | null;
-  /** 미스터리 — 찍는 순간 −30~+30 랜덤 (2026-11-12) */
+  /** 미스터리 — 찍는 순간 10/20/30 중 랜덤 (2026-12-08, 마이너스 뺌) */
   is_mystery?: boolean;
   /** 점수 고정 — 세션 시작 셔플에서 제외, 관리자가 설정한 points 가 그대로 나와요 */
   is_score_locked?: boolean;
@@ -1078,7 +1078,7 @@ function PointDetail({ point, saving, onSave, onDelete, onError }: DetailProps) 
             type="button"
             onClick={setMystery}
             disabled={saving}
-            title="미스터리 — 찍는 순간 −30~+30점 중 랜덤"
+            title="미스터리 — 찍는 순간 10/20/30점 중 랜덤"
             style={{
               background: point.is_mystery ? MYSTERY_COLOR : "transparent",
               borderColor: point.is_mystery ? "#fff" : MYSTERY_COLOR,
@@ -1092,7 +1092,7 @@ function PointDetail({ point, saving, onSave, onDelete, onError }: DetailProps) 
         <p className="text-[10px] text-gray-500 mt-1 leading-relaxed">
           누르면 바로 저장돼요 — 지도 마커가 점선 테두리 + 숫자 + 색상(10
           세이지~50 크림슨) 으로 즉시 바뀜. "낯선곳으로 — 광교산" 처럼 배점
-          체크포인트 지도에 사용. "?" 는 미스터리 — 앱에서 찍는 순간 −30~+30점
+          체크포인트 지도에 사용. "?" 는 미스터리 — 앱에서 찍는 순간 10/20/30점
           중 하나로 정해져요(같은 팀은 같은 값).
         </p>
 

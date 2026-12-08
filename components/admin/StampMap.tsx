@@ -22,7 +22,7 @@ export type StampPoint = {
   lng: number;
   lat: number;
   sort_order: number;
-  /** 미스터리 — 찍을 때 −30~+30 랜덤, 지도엔 "?" (2026-11-12) */
+  /** 미스터리 — 찍을 때 10/20/30 랜덤, 지도엔 "?" (2026-12-08, 마이너스 뺌) */
   is_mystery?: boolean;
   /** 배점(DB) — 제목에 "(N)" 이 없을 때 표시용 */
   points?: number | null;
@@ -121,7 +121,7 @@ function MarkerContent({
   if (point.is_mystery) {
     return (
       <div
-        title={`${name || `#${point.sort_order}`} · 미스터리(−30~+30)`}
+        title={`${name || `#${point.sort_order}`} · 미스터리(10~30)`}
         style={{
           width: selected ? 36 : 30,
           height: selected ? 36 : 30,
