@@ -186,7 +186,7 @@ export default async function EventBriefPage({ params }: { params: Promise<{ slu
               <p className="mt-2 flex gap-2 leading-relaxed">
                 <span className="shrink-0 h-4 w-4 rounded-full bg-[#6E6E7A] text-white text-[10px] font-black flex items-center justify-center">?</span>
                 <span>
-                  <b className="text-gray-700">미스터리 포인트</b>는 찍는 순간 점수가 정해져요. −30점부터 +30점까지 무작위라 손해를 볼 수도 있어요.
+                  <b className="text-gray-700">미스터리 포인트</b>는 찍는 순간 점수가 정해져요. 10점, 20점, 30점 중 하나가 무작위로 나오고, 마이너스는 없어요.
                 </span>
               </p>
             </div>
