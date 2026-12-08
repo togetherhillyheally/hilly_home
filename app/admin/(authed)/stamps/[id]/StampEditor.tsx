@@ -2,7 +2,9 @@
 
 import {
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   useTransition,
 } from "react";
@@ -400,6 +402,32 @@ export default function StampEditor({
       }
     });
   };
+
+  // 선택된 포인트 위에서 Backspace / Delete 로 바로 삭제 (confirm 다이얼로그는 그대로)
+  // — 입력창·텍스트 영역에 포커스가 있을 땐 무시 (브라우저 기본 지우기 동작 유지)
+  const deleteRef = useRef(deletePoint);
+  deleteRef.current = deletePoint;
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key !== "Backspace" && e.key !== "Delete") return;
+      if (!selectedId) return;
+      const t = e.target as HTMLElement | null;
+      if (t) {
+        const tag = t.tagName;
+        if (
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          t.isContentEditable
+        )
+          return;
+      }
+      e.preventDefault();
+      deleteRef.current(selectedId);
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [selectedId]);
 
   return (
     <div className="grid lg:grid-cols-[1fr_420px] gap-6 lg:h-full lg:min-h-0">
