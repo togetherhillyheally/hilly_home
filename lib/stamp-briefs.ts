@@ -98,8 +98,8 @@ export const STAMP_BRIEFS: Record<string, StampBrief> = {
     thanksTitle: "테스트에 기꺼이 참가해주셔서 감사드립니다.",
     thanksLead: "1, 2, 3등에게 상품을 드리고, 참가한 분 모두에게 식사와 이용권을 드려요.",
     prizes: [
-      { rank: "1등", item: "Power Stretch Glove" },
-      { rank: "2등, 3등", item: "Merino Blend Socks" },
+      { rank: "1등", item: "Cayl Power Stretch Glove" },
+      { rank: "2등, 3등", item: "Cayl Merino Blend Socks" },
     ],
     forAllTitle: "모두에게",
     forAll: [
