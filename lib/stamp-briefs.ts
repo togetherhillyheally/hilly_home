@@ -53,7 +53,7 @@ export const STAMP_BRIEFS: Record<string, StampBrief> = {
     lead: "12월 13일(일) 중곡역에서 만나 아차산, 용마산, 망우산 일대에서 제가 개발한 프로그램 **[점수 따기]** 를 100분 동안 다함께 해볼려고합니다.",
     facts: [
       { label: "날짜", value: "2026-12-13(일)" },
-      { label: "집결", value: "중곡역 09:30 (__중곡역 3번출구 근처 주차장__)" },
+      { label: "집결", value: "중곡역 09:30 (__중곡역 4번출구 주차장__)" },
       { label: "출발", value: "중곡역" },
       { label: "도착", value: "아차산 생태공원" },
       { label: "코스", value: "아차산, 용마산, 망우산 일대 (10km 안쪽, 각자 페이스)" },
@@ -105,7 +105,7 @@ export const STAMP_BRIEFS: Record<string, StampBrief> = {
     forAll: [
       "동서트레일 반다나 1EA",
       "**뒤풀이 식사**: 아차산 닭한마리 한 끼",
-      "**100MileProject AI 훈련 코치 6개월 이용권** ([홈페이지](https://100mileproject.com)): 약 3만 원 상당, 지금은 베타이고 2027년부터 유료 전환 후 사용",
+      "**100MilerProject AI 훈련 코치 6개월 이용권** ([홈페이지](https://100milerproject.com)): 약 3만 원 상당, 지금은 베타이고 2027년부터 유료 전환 후 사용",
       "**출발 전과 도착 후**: 따뜻한 물이나 보이차",
     ],
   },

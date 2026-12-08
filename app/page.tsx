@@ -306,12 +306,12 @@ export default function HillyheallyHomepage() {
               </p>
               <p className="text-gray-400 text-sm">
                 <a
-                  href="https://100mileproject.com"
+                  href="https://100milerproject.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-white underline underline-offset-4 hover:text-gray-300 transition-colors"
                 >
-                  100 Mile Project
+                  100 Miler Project
                 </a>
               </p>
               <p className="text-gray-400 text-sm mt-1">
