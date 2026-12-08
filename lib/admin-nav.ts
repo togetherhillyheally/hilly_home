@@ -12,7 +12,6 @@ import {
   Home,
   Image as ImageIcon,
   Map,
-  MapPinned,
   Mountain,
   Puzzle,
   Receipt,
@@ -103,12 +102,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "점수지도",
         icon: Stamp,
         menuKey: "stamps",
-      },
-      {
-        href: "/admin/score-test-map",
-        label: "점수따기 테스트지도",
-        icon: MapPinned,
-        menuKey: "score-test-map",
       },
       {
         href: "/admin/treasures",

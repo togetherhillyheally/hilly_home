@@ -13,10 +13,10 @@ export default function NewStampMapPage() {
           className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white mb-3"
         >
           <ChevronLeft className="h-4 w-4" />
-          ROUTE 목록
+          점수지도 목록
         </Link>
         <h1 className="text-2xl lg:text-3xl font-bold text-white tracking-tight">
-          새 ROUTE
+          새 점수지도
         </h1>
         <p className="text-sm text-gray-400 mt-1">
           이름·시리즈·순서 모드를 설정해 빈 지도를 만든 뒤, 다음 화면에서 지도
