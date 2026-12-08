@@ -167,11 +167,15 @@ export default async function EventBriefPage({ params }: { params: Promise<{ slu
                   : `포인트 ${scoreCount}곳, 위치는 모두 같지만 포인트 점수는 사람마다 달라요`}
               </span>
             </div>
-            <StampMap points={shown} bounds={trail.bounds ?? undefined} start={start} end={end} height={420} readOnly />
+            <StampMap points={shown} bounds={trail.bounds ?? undefined} start={start} end={end} height={420} readOnly plainMarkers />
             <div className="flex gap-4 px-4 py-2 text-xs text-gray-500 bg-gray-50 border-t border-gray-200">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#22c55e]" />
                 출발
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-white border-2 border-[#fb923c]" />
+                포인트
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: RED }} />

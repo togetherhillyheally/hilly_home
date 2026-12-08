@@ -76,16 +76,46 @@ export type StampMapProps = {
   height?: number | string;
   /** 보기 전용 — 마커를 끌 수 없게 (행사 안내 페이지, 2026-12-08) */
   readOnly?: boolean;
+  /** 점수와 아이콘 없이 순번 동그라미로만 (공개 페이지 — 점수는 게임마다 달라서, 2026-12-08). 미스터리 "?" 는 그대로 */
+  plainMarkers?: boolean;
 };
 
 function MarkerContent({
   point,
   selected,
+  plain = false,
 }: {
   point: StampPoint;
   selected: boolean;
+  plain?: boolean;
 }) {
   const { entry, name, score } = parseStampTitle(point.title, point.points);
+
+  // 공개 페이지 — 점수와 아이콘 없이 순번만(점수는 게임마다 달라서). 아이콘 제목(망원경 등)도 같은 번호 모양으로
+  if (plain && !point.is_mystery) {
+    return (
+      <div
+        title={name || `${point.sort_order}번`}
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: "50%",
+          background: "#ffffff",
+          border: "2.5px solid #fb923c",
+          boxShadow: "0 1px 4px rgba(0,0,0,0.4)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#fb923c",
+          fontWeight: 800,
+          fontSize: 13,
+          fontFamily: "ui-monospace, monospace",
+        }}
+      >
+        {point.sort_order}
+      </div>
+    );
+  }
 
   // 미스터리 — 회색 원 + "?" (배점 마커와 같은 모양)
   if (point.is_mystery) {
@@ -273,6 +303,7 @@ export default function StampMap({
   className,
   height = 520,
   readOnly = false,
+  plainMarkers = false,
 }: StampMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -428,13 +459,13 @@ export default function StampMap({
             entry.marker.setLngLat([pt.lng, pt.lat]);
           }
         }
-        entry.root.render(<MarkerContent point={pt} selected={isSel} />);
+        entry.root.render(<MarkerContent point={pt} selected={isSel} plain={plainMarkers} />);
       }
     };
 
     if (map.loaded()) apply();
     else map.once("load", apply);
-  }, [points, selectedId]);
+  }, [points, selectedId, plainMarkers]);
 
   // pending 마커
   useEffect(() => {
