@@ -6,6 +6,7 @@ import { adminList } from "@/lib/admin-rest";
 import StampEditor, { type StampPointRow } from "./StampEditor";
 import TrailNameEdit from "./TrailNameEdit";
 import PointsRevealToggle from "./PointsRevealToggle";
+import { briefSlugForTrail } from "@/lib/stamp-briefs";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +81,16 @@ export default async function StampMapDetailPage({
             trailId={trail.id}
             initial={trail.points_reveal === "on_start" ? "on_start" : "always"}
           />
+          {briefSlugForTrail(trail.id) && (
+            <a
+              href={`/e/${briefSlugForTrail(trail.id)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center px-3 h-7 rounded-md bg-[#DC2F55] text-white text-xs font-semibold hover:opacity-90"
+            >
+              행사 안내 (공개)
+            </a>
+          )}
         </div>
         {trail.series_name && (
           <p className="text-sm text-gray-400 mt-1.5">

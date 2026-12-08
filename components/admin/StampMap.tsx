@@ -74,6 +74,8 @@ export type StampMapProps = {
   onFarmClick?: (boxId: string) => void;
   className?: string;
   height?: number | string;
+  /** 보기 전용 — 마커를 끌 수 없게 (행사 안내 페이지, 2026-12-08) */
+  readOnly?: boolean;
 };
 
 function MarkerContent({
@@ -270,6 +272,7 @@ export default function StampMap({
   onFarmClick,
   className,
   height = 520,
+  readOnly = false,
 }: StampMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -399,7 +402,7 @@ export default function StampMap({
             ev.stopPropagation();
             onMarkerClickRef.current?.(pt.id);
           });
-          const marker = new mapboxgl.Marker(el, { draggable: true })
+          const marker = new mapboxgl.Marker(el, { draggable: !readOnly })
             .setLngLat([pt.lng, pt.lat])
             .addTo(map);
           marker.on("dragstart", () => {
@@ -487,7 +490,7 @@ export default function StampMap({
           Math.abs(start!.lat - end!.lat) < SE_CLOSE_THRESHOLD;
         if (isClose) {
           const el = makeSeMarkerEl(START_COLOR, "S/E", 32, 10);
-          const m = new mapboxgl.Marker(el, { draggable: true })
+          const m = new mapboxgl.Marker(el, { draggable: !readOnly })
             .setLngLat([start!.lng, start!.lat])
             .addTo(map);
           attachGrabCursor(el, m);
@@ -504,7 +507,7 @@ export default function StampMap({
       }
       if (hasStart) {
         const el = makeSeMarkerEl(START_COLOR, "S");
-        const m = new mapboxgl.Marker(el, { draggable: true })
+        const m = new mapboxgl.Marker(el, { draggable: !readOnly })
           .setLngLat([start!.lng, start!.lat])
           .addTo(map);
         attachGrabCursor(el, m);
@@ -516,7 +519,7 @@ export default function StampMap({
       }
       if (hasEnd) {
         const el = makeSeMarkerEl(END_COLOR, "E");
-        const m = new mapboxgl.Marker(el, { draggable: true })
+        const m = new mapboxgl.Marker(el, { draggable: !readOnly })
           .setLngLat([end!.lng, end!.lat])
           .addTo(map);
         attachGrabCursor(el, m);
