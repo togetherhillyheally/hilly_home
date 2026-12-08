@@ -168,7 +168,8 @@ export default async function EventBriefPage({ params }: { params: Promise<{ slu
               </span>
             </div>
             <StampMap points={shown} bounds={trail.bounds ?? undefined} start={start} end={end} height={420} readOnly plainMarkers />
-            <div className="flex gap-4 px-4 py-2 text-xs text-gray-500 bg-gray-50 border-t border-gray-200">
+            <div className="px-4 py-2.5 text-xs text-gray-500 bg-gray-50 border-t border-gray-200">
+              <div className="flex flex-wrap gap-4">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#22c55e]" />
                 출발
@@ -181,6 +182,13 @@ export default async function EventBriefPage({ params }: { params: Promise<{ slu
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: RED }} />
                 도착
               </span>
+              </div>
+              <p className="mt-2 flex gap-2 leading-relaxed">
+                <span className="shrink-0 h-4 w-4 rounded-full bg-[#6E6E7A] text-white text-[10px] font-black flex items-center justify-center">?</span>
+                <span>
+                  <b className="text-gray-700">미스터리 포인트</b>는 찍는 순간 점수가 정해져요. −30점부터 +30점까지 무작위라 손해를 볼 수도 있어요.
+                </span>
+              </p>
             </div>
           </div>
 
