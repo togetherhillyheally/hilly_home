@@ -77,9 +77,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 const RED = "#DC2F55";
 
-/** 글 안의 __밑줄__ 과 **굵게** 만 꾸민다 */
+/** 글 안의 __밑줄__ · **굵게** · [링크](url) 만 꾸민다 */
 function Rich({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|__[^_]+__)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|__[^_]+__|\[[^\]]+\]\([^)]+\))/g);
   return (
     <>
       {parts.map((p, i) => {
@@ -89,6 +89,20 @@ function Rich({ text }: { text: string }) {
             <span key={i} className="underline underline-offset-4 decoration-2" style={{ textDecorationColor: RED }}>
               {p.slice(2, -2)}
             </span>
+          );
+        const link = p.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        if (link)
+          return (
+            <a
+              key={i}
+              href={link[2]}
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2 hover:opacity-80"
+              style={{ color: RED, textDecorationColor: RED }}
+            >
+              {link[1]}
+            </a>
           );
         return <Fragment key={i}>{p}</Fragment>;
       })}

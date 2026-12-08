@@ -105,7 +105,7 @@ export const STAMP_BRIEFS: Record<string, StampBrief> = {
     forAll: [
       "동서트레일 반다나 1EA",
       "**뒤풀이 식사**: 아차산 닭한마리 한 끼",
-      "**100MileProject AI 훈련 코치 6개월 이용권**: 약 3만 원 상당, 지금은 베타이고 2027년부터 유료 전환 후 사용",
+      "**100MileProject AI 훈련 코치 6개월 이용권** ([홈페이지](https://100mileproject.com)): 약 3만 원 상당, 지금은 베타이고 2027년부터 유료 전환 후 사용",
       "**출발 전과 도착 후**: 따뜻한 물이나 보이차",
     ],
   },
