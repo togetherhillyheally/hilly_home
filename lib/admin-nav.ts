@@ -19,6 +19,7 @@ import {
   RotateCcw,
   Satellite,
   Smartphone,
+  Stamp,
   Trophy,
   UserMinus,
   Users,
@@ -97,6 +98,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     title: "콘텐츠",
     items: [
       { href: "/admin/trails", label: "코스 지도", icon: Map, menuKey: "trails" },
+      {
+        href: "/admin/stamps",
+        label: "점수지도",
+        icon: Stamp,
+        menuKey: "stamps",
+      },
       {
         href: "/admin/score-test-map",
         label: "점수따기 테스트지도",
