@@ -17,6 +17,8 @@ import {
   Save,
   Flag,
   CircleDot,
+  Lock,
+  LockOpen,
 } from "lucide-react";
 import StampMap, {
   type AddMode,
@@ -57,6 +59,8 @@ export type StampPointRow = {
   quiz_answer_index: number | null;
   /** 미스터리 — 찍는 순간 −30~+30 랜덤 (2026-11-12) */
   is_mystery?: boolean;
+  /** 점수 고정 — 세션 시작 셔플에서 제외, 관리자가 설정한 points 가 그대로 나와요 */
+  is_score_locked?: boolean;
   /** 배점(DB) — 제목에 "(N)" 이 없으면 이 값으로 표시 (2026-11-14) */
   points?: number | null;
 };
@@ -71,6 +75,7 @@ type PointPatch = {
   quiz_choices?: string[] | null;
   quiz_answer_index?: number | null;
   is_mystery?: boolean;
+  is_score_locked?: boolean;
 };
 
 type Props = {
@@ -906,7 +911,17 @@ function PointDetail({ point, saving, onSave, onDelete, onError }: DetailProps) 
   const setMystery = () => {
     if (point.is_mystery) return;
     setScore(null);
-    onSave({ title: composeStampTitle(entry, currentName, null), is_mystery: true });
+    // 미스터리 켜면 점수 고정은 의미 없어서 같이 끈다
+    onSave({
+      title: composeStampTitle(entry, currentName, null),
+      is_mystery: true,
+      is_score_locked: false,
+    });
+  };
+
+  // 점수 고정 토글 — 세션 시작 때 셔플에서 빠져서 설정한 배점 그대로 나와요
+  const toggleLock = () => {
+    onSave({ is_score_locked: !point.is_score_locked });
   };
 
   const save = () => {
@@ -1052,6 +1067,45 @@ function PointDetail({ point, saving, onSave, onDelete, onError }: DetailProps) 
           체크포인트 지도에 사용. "?" 는 미스터리 — 앱에서 찍는 순간 −30~+30점
           중 하나로 정해져요(같은 팀은 같은 값).
         </p>
+
+        {(() => {
+          const canLock = score != null && !point.is_mystery;
+          const locked = !!point.is_score_locked;
+          return (
+            <div className="mt-2 flex items-start gap-2">
+              <button
+                type="button"
+                onClick={toggleLock}
+                disabled={saving || !canLock}
+                title={
+                  canLock
+                    ? locked
+                      ? "점수 고정 해제 — 세션 시작 때 점수가 다시 섞여요"
+                      : "점수 고정 — 세션 시작 셔플에서 제외돼 설정한 값 그대로 나와요"
+                    : "배점이 설정된 포인트만 고정할 수 있어요"
+                }
+                className={`shrink-0 h-7 inline-flex items-center gap-1 px-2 rounded-md border text-[10px] font-semibold transition-colors disabled:opacity-40 ${
+                  locked
+                    ? "bg-amber-400/15 border-amber-400/60 text-amber-200"
+                    : "bg-white/[0.02] border-white/10 text-gray-400 hover:text-white"
+                }`}
+              >
+                {locked ? <Lock className="h-3 w-3" /> : <LockOpen className="h-3 w-3" />}
+                {locked ? "점수 고정" : "점수 고정"}
+              </button>
+              <p className="text-[10px] text-gray-500 leading-relaxed flex-1">
+                기본은 세션 시작 때 거리에 따라 배점이 다시 섞여요. 고정하면
+                이 포인트는 셔플에서 빠져서{" "}
+                {score != null ? (
+                  <b className="text-gray-300 tabular-nums">{score}점</b>
+                ) : (
+                  "설정한 값"
+                )}{" "}
+                그대로 모든 참가자에게 나와요.
+              </p>
+            </div>
+          );
+        })()}
       </div>
 
       <div>

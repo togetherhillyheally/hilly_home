@@ -15,6 +15,7 @@ const ALLOWED_FIELDS = new Set([
   "sort_order",
   "radius_m",
   "is_mystery",
+  "is_score_locked",
   // 퀴즈 3필드는 별도 all-or-none 검증으로 처리
 ]);
 
@@ -66,6 +67,10 @@ export async function PATCH(
       // 미스터리 — 서버 트리거가 배점을 0 으로 맞춘다 (2026-11-12)
       if (typeof v !== "boolean") continue;
       update.is_mystery = v;
+    } else if (k === "is_score_locked") {
+      // 점수 고정 — 세션 시작 셔플(_route_shuffle_values)에서 제외돼 설정한 배점이 그대로 나와요
+      if (typeof v !== "boolean") continue;
+      update.is_score_locked = v;
     } else if (k === "radius_m") {
       const r = normalizeRadius(v);
       if (!r.ok) return NextResponse.json({ error: r.error }, { status: 400 });
