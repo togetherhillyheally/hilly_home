@@ -27,7 +27,8 @@ type Trail = {
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
-/** 링크 미리보기 그림 — 출발(초록 S), 도착(빨강 E), 포인트(점수 지도 푸시아)를 찍은 Mapbox 정적 지도 1200x630 */
+/** 링크 미리보기 그림 — 실제 지도처럼 배점 색(10 세이지 ~ 50 크림슨, 미스터리 회색) 으로
+ *  찍은 Mapbox 정적 지도 1200x630. 출발(초록 S), 도착(빨강 E) 는 큰 라벨 핀. */
 async function ogMapUrl(brief: StampBrief): Promise<string | null> {
   if (!MAPBOX_TOKEN) return null;
   const { rows: trails } = await adminList<Trail>(
@@ -38,11 +39,28 @@ async function ogMapUrl(brief: StampBrief): Promise<string | null> {
   const hidden = trail.points_reveal === "on_start" && !brief.revealPoints;
   const { rows: points } = hidden
     ? { rows: [] as StampPoint[] }
-    : await adminList<StampPoint>(`stamp_points?select=id,title,lng,lat&trail_id=eq.${trail.id}`);
+    : await adminList<StampPoint>(
+        `stamp_points?select=id,title,lng,lat,points,is_mystery&trail_id=eq.${trail.id}`
+      );
   const f = (n: number) => n.toFixed(5);
+  // TIER_COLOR / MYSTERY_COLOR 와 같은 색 (lib/stamp-pool.ts), # 떼고 소문자
+  const tierColor = (points: number): string => {
+    switch (points) {
+      case 10: return "6b9e78";
+      case 20: return "4c7fa4";
+      case 30: return "d9a441";
+      case 40: return "7e4d9e";
+      case 50: return "ce2b37";
+      default: return "e879f9"; // 미지정은 기존 푸시아 유지
+    }
+  };
+  const MYSTERY_HEX = "6e6e7a";
   const pins = points
     .filter((p) => !p.title.startsWith("출발"))
-    .map((p) => `pin-s+e879f9(${f(p.lng)},${f(p.lat)})`);
+    .map((p) => {
+      if (p.is_mystery) return `pin-s+${MYSTERY_HEX}(${f(p.lng)},${f(p.lat)})`;
+      return `pin-s+${tierColor(p.points ?? 0)}(${f(p.lng)},${f(p.lat)})`;
+    });
   if (trail.start_lat != null && trail.start_lng != null) pins.push(`pin-l-s+22c55e(${f(trail.start_lng)},${f(trail.start_lat)})`);
   if (trail.end_lat != null && trail.end_lng != null) pins.push(`pin-l-e+dc2f55(${f(trail.end_lng)},${f(trail.end_lat)})`);
   if (pins.length === 0) return null;
