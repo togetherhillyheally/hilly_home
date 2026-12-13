@@ -8,10 +8,22 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const form = STAMP_BRIEFS[slug]?.prizeForm;
+  if (!form) return { title: "힐리힐리", robots: { index: false, follow: false } };
+  // 카톡 미리보기 — 상품 사진 4장을 가로로 이은 1200x630
+  const image = { url: "/images/prizes/og-prize.jpg", width: 1200, height: 630, alt: "Cayl 장갑과 양말" };
   return {
-    title: form?.title ?? "힐리힐리",
-    description: form?.lead,
+    title: form.title,
+    description: form.lead,
     robots: { index: false, follow: false },
+    openGraph: {
+      title: form.title,
+      description: form.lead,
+      url: `/e/${slug}/prize`,
+      siteName: "Hilly Heally",
+      type: "website",
+      images: [image],
+    },
+    twitter: { card: "summary_large_image", title: form.title, description: form.lead, images: [image.url] },
   };
 }
 
