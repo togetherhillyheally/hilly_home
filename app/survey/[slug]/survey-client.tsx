@@ -153,16 +153,16 @@ export default function SurveyClient({ survey, slug }: Props) {
               {survey.sections.map((section) => (
                 <section
                   key={section.number}
-                  className="rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-sm p-6 lg:p-8"
+                  className="rounded-2xl border border-white/10 bg-white/[0.045] backdrop-blur-sm p-6 lg:p-8"
                 >
-                  <h2 className="text-lg font-semibold mb-6 flex items-baseline gap-2">
-                    <span className="text-orange-400 tabular-nums text-sm">
+                  <h2 className="text-xl font-bold mb-7 flex items-baseline gap-2">
+                    <span className="text-orange-400 tabular-nums text-base">
                       {section.number.padStart(2, "0")}
                     </span>
                     <span className="text-white">{section.title}</span>
                   </h2>
 
-                  <div className="space-y-7">
+                  <div className="space-y-9">
                     {section.questions.filter(isVisible).map((q) => (
                       <QuestionField
                         key={q.id}
@@ -204,7 +204,7 @@ export default function SurveyClient({ survey, slug }: Props) {
                   {missingIds.length}개에 답하면 제출할 수 있어요
                 </p>
               ) : (
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-400">
                   답변한 항목만 저장돼요 ({answeredCount}/{visibleQuestions.length})
                 </p>
               )}
@@ -276,7 +276,7 @@ function IntroBlock({ intro }: { intro: string }) {
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-white/5 bg-white/[0.02] backdrop-blur-sm p-6 lg:p-8 text-left text-base text-gray-200 leading-relaxed space-y-4">
+    <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.045] backdrop-blur-sm p-6 lg:p-8 text-left text-base text-gray-100 leading-[1.75] space-y-4">
       {blocks.map((b, idx) =>
         b.kind === "text" ? (
           <div key={idx} className="whitespace-pre-wrap">
@@ -337,7 +337,7 @@ function QuestionField({
       id={`q-${question.id}`}
       className={cn(missing && "rounded-xl ring-1 ring-red-500/60 bg-red-500/[0.04] p-3 -m-3")}
     >
-      <label className="block text-sm text-gray-200 leading-relaxed mb-3">
+      <label className="block text-[17px] font-semibold text-white leading-snug mb-3.5">
         {question.text}
         {marksRequired &&
           (question.required ? (
@@ -345,10 +345,10 @@ function QuestionField({
               *
             </span>
           ) : (
-            <span className="ml-1.5 text-xs text-gray-500">(선택)</span>
+            <span className="ml-1.5 text-xs font-normal text-gray-400">(선택)</span>
           ))}
         {question.type === "choice" && question.multi && (
-          <span className="ml-1.5 text-xs text-gray-500">(여러 개 선택 가능)</span>
+          <span className="ml-1.5 text-xs font-normal text-gray-400">(여러 개 선택 가능)</span>
         )}
       </label>
       {question.type === "scale" && (
@@ -363,14 +363,15 @@ function QuestionField({
             value={typeof value === "string" ? value : ""}
             onChange={(e) => onChange(e.target.value || null)}
             placeholder="자유롭게 적어주세요"
-            className="bg-white/[0.03] border-white/10 text-gray-100 placeholder:text-gray-600 focus-visible:ring-orange-400/40"
+            rows={6}
+            className="min-h-[168px] leading-relaxed bg-white/[0.07] border-white/20 text-base md:text-base text-white placeholder:text-gray-500 focus-visible:ring-orange-400/50"
           />
         ) : (
           <Input
             value={typeof value === "string" ? value : ""}
             inputMode={/전화번호/.test(question.text) ? "tel" : undefined}
             onChange={(e) => onChange(e.target.value || null)}
-            className="bg-white/[0.03] border-white/10 text-gray-100 placeholder:text-gray-600 focus-visible:ring-orange-400/40"
+            className="bg-white/[0.07] border-white/20 text-base md:text-base text-white placeholder:text-gray-500 focus-visible:ring-orange-400/50"
           />
         ))}
     </div>
@@ -403,10 +404,10 @@ function ScaleField({
               type="button"
               onClick={() => onChange(active ? null : n)}
               className={cn(
-                "sm:flex-1 min-h-10 px-3 py-2 rounded-lg text-sm font-medium transition-all border",
+                "sm:flex-1 min-h-11 px-3 py-2 rounded-lg text-[15px] font-medium transition-all border",
                 active
                   ? "bg-gradient-to-r from-orange-400 to-pink-500 text-white border-transparent shadow-md shadow-orange-500/20"
-                  : "bg-white/[0.03] border-white/10 text-gray-300 hover:border-orange-400/40 hover:text-white",
+                  : "bg-white/[0.07] border-white/20 text-gray-50 hover:border-orange-400/60 hover:bg-white/[0.1]",
               )}
             >
               {label}
@@ -428,11 +429,11 @@ function ScaleField({
               type="button"
               onClick={() => onChange(active ? null : n)}
               className={cn(
-                "min-w-[40px] h-10 px-3 rounded-lg text-sm font-medium tabular-nums transition-all",
+                "min-w-[44px] h-11 px-3 rounded-lg text-[15px] font-medium tabular-nums transition-all",
                 "border",
                 active
                   ? "bg-gradient-to-r from-orange-400 to-pink-500 text-white border-transparent shadow-md shadow-orange-500/20"
-                  : "bg-white/[0.03] border-white/10 text-gray-300 hover:border-orange-400/40 hover:text-white",
+                  : "bg-white/[0.07] border-white/20 text-gray-50 hover:border-orange-400/60 hover:bg-white/[0.1]",
               )}
             >
               {n}
@@ -441,7 +442,7 @@ function ScaleField({
         })}
       </div>
       {(question.minLabel || question.maxLabel) && (
-        <div className="flex justify-between text-[11px] text-gray-500 mt-2 px-1">
+        <div className="flex justify-between text-xs text-gray-400 mt-2 px-1">
           <span>{question.minLabel ?? ""}</span>
           <span>{question.maxLabel ?? ""}</span>
         </div>
@@ -476,10 +477,10 @@ function ChoiceField({
             type="button"
             onClick={() => toggle(opt, active)}
             className={cn(
-              "px-4 h-10 rounded-lg text-sm font-medium transition-all border",
+              "px-4 min-h-11 py-2 rounded-lg text-[15px] font-medium text-left transition-all border",
               active
                 ? "bg-gradient-to-r from-orange-400 to-pink-500 text-white border-transparent shadow-md shadow-orange-500/20"
-                : "bg-white/[0.03] border-white/10 text-gray-300 hover:border-orange-400/40 hover:text-white",
+                : "bg-white/[0.07] border-white/20 text-gray-50 hover:border-orange-400/60 hover:bg-white/[0.1]",
             )}
           >
             {opt}
