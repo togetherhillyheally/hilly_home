@@ -34,6 +34,7 @@ export const MENU_KEYS = [
   "quotes",
   "ads",
   "sponsorships",
+  "prize-claims",
 ] as const;
 
 export type MenuKey = (typeof MENU_KEYS)[number];

@@ -42,7 +42,29 @@ export type StampBrief = {
   prizes: { rank: string; item: string }[];
   forAllTitle: string;
   forAll: string[];
+  /** 경품 신청 페이지 /e/[slug]/prize — 있으면 열린다. 응답은 survey_responses 에 prizeSurveySlug(slug) 로 쌓인다 */
+  prizeForm?: {
+    title: string;
+    lead: string;
+    items: {
+      id: string;
+      label: string;
+      note?: string;
+      sizes: string[];
+      /** 판매 페이지 — 신청 화면에서 "상품 자세히 보기" 로 연다 */
+      url?: string;
+      /** 색이 하나뿐인 상품의 사진 */
+      image?: string;
+      /** 색을 고르는 상품 — 사진을 같이 보여 준다 */
+      colors?: { id: string; label: string; image: string }[];
+    }[];
+  };
 };
+
+/** 경품 신청이 survey_responses 에 쌓이는 survey_slug */
+export function prizeSurveySlug(slug: string): string {
+  return `prize-${slug}`;
+}
 
 export const STAMP_BRIEFS: Record<string, StampBrief> = {
   "score-test-1213": {
@@ -75,7 +97,7 @@ export const STAMP_BRIEFS: Record<string, StampBrief> = {
       { time: "10:00", title: "게임 시작", detail: "출발 포인트(중곡역) 찍고 출발", game: true },
       { time: "게임 중", title: "점수는 나만 보여요", detail: "다른 사람 점수와 등수는 도착해서 끝낼 때 공개", game: true },
       { time: "11:40", title: "제한 시간 끝", detail: "생태공원 도착, 끝내고 보기로 결과 확인, 늦으면 1분마다 10점씩 깎여요", game: true },
-      { time: "11:50", title: "결과 발표", detail: "방장이 끝내기, 1, 2, 3등, 트래커 회수, 따뜻한 물" },
+      { time: "11:50", title: "결과 발표", detail: "방장이 끝내기, 1, 2등, 트래커 회수, 따뜻한 물" },
       { time: "12:10", title: "뒤풀이", detail: "아차산 닭한마리 집" },
       { time: "13:10", title: "설문, 헤어지기", detail: "설문 한 번 부탁드려요" },
     ],
@@ -87,7 +109,7 @@ export const STAMP_BRIEFS: Record<string, StampBrief> = {
       "같은 포인트도 사람마다 위치는 같지만 __점수가 달라요__.",
       "다른 사람 점수와 등수는 __게임 내내 가려져요__. 도착 지점에서 [끝내고 보기]를 누르면 바로 보여요.",
       "이 정도면 됐다 싶으면 __언제든 도착 포인트(아차산 생태공원)로 와서 [끝내고 보기]를 누르면 내 게임이 끝나요__. 제한 시간을 다 쓸 필요는 없고, 제한 시간 안에만 도착하면 돼요. 제한시간 넘기면 __1분마다 10점씩 깎여요__.",
-      "다 모이면 방장이 끝내기를 눌러요. 가장 많이 모은 순서로 1, 2, 3등이에요.",
+      "다 모이면 방장이 끝내기를 눌러요. 가장 많이 모은 순서로 1, 2등이에요.",
     ],
     rulesNote: "뛰는 중에는 트래커는 베스트나 주머니에 넣어주세요.",
     prepTitle: "참가자 준비",
@@ -96,10 +118,10 @@ export const STAMP_BRIEFS: Record<string, StampBrief> = {
     gearTitle: "준비물",
     gear: ["트레일러닝화", "보온 겉옷과 장갑", "물"],
     thanksTitle: "테스트에 기꺼이 참가해주셔서 감사드립니다.",
-    thanksLead: "1, 2, 3등에게 상품을 드리고, 참가한 분 모두에게 식사와 이용권을 드려요.",
+    thanksLead: "1, 2등에게 상품을 드리고, 참가한 분 모두에게 식사와 이용권을 드려요.",
     prizes: [
       { rank: "1등", item: "Cayl Power Stretch Glove" },
-      { rank: "2등, 3등", item: "Cayl Merino Blend Socks" },
+      { rank: "2등", item: "Cayl Merino Blend Socks" },
     ],
     forAllTitle: "모두에게",
     forAll: [
@@ -108,6 +130,34 @@ export const STAMP_BRIEFS: Record<string, StampBrief> = {
       "**100MilerProject AI 훈련 코치 6개월 이용권** ([홈페이지](https://100milerproject.com)): 약 3만 원 상당, 지금은 베타이고 2027년부터 유료 전환 후 사용",
       "**출발 전과 도착 후**: 따뜻한 물이나 보이차",
     ],
+    prizeForm: {
+      title: "HILLY HEALLY x CLOUD9 점수 따기 경품 신청",
+      lead: "오늘 함께해 주셔서 감사해요. 받을 상품과 사이즈를 고르고 받을 곳을 적어 주세요. 택배로 보내 드려요.",
+      items: [
+        {
+          id: "glove",
+          label: "Cayl Power Stretch Glove",
+          url: "https://cayl.co.kr/product/merino-stretch-glove-black/3814/category/44/display/1/",
+          note: "1등",
+          sizes: ["S", "M", "L", "XL"],
+          colors: [
+            { id: "black", label: "블랙", image: "/images/prizes/cayl-glove-black.jpg" },
+            { id: "brown", label: "브라운", image: "/images/prizes/cayl-glove-brown.jpg" },
+          ],
+        },
+        {
+          id: "socks",
+          label: "Cayl Merino Blend Socks",
+          url: "https://cayl.co.kr/product/merino-blend-socks-ivory/3811/category/44/display/1/",
+          note: "2등",
+          sizes: ["S", "M"],
+          colors: [
+            { id: "white", label: "화이트", image: "/images/prizes/cayl-socks-white.jpg" },
+            { id: "gray", label: "그레이", image: "/images/prizes/cayl-socks-gray.jpg" },
+          ],
+        },
+      ],
+    },
   },
 };
 

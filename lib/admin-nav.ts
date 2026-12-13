@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   Map,
   Mountain,
+  PackageCheck,
   Puzzle,
   Receipt,
   RotateCcw,
@@ -114,6 +115,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "이벤트 신청",
         icon: Ticket,
         menuKey: "events",
+      },
+      {
+        href: "/admin/prize-claims",
+        label: "경품 신청",
+        icon: PackageCheck,
+        menuKey: "prize-claims",
       },
       {
         href: "/admin/quiz-pool",
