@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { ChevronRight, ClipboardList } from "lucide-react";
+import fs from "fs";
+import path from "path";
 import { adminList } from "@/lib/admin-rest";
+import { parseSurvey } from "@/lib/survey-parser";
+import { prizeSurveyFor } from "@/lib/stamp-briefs";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +23,17 @@ function formatDate(iso: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+/** 카드 제목 — 문항 파일의 제목, 경품 신청은 행사 설정의 제목 */
+function surveyTitle(slug: string): string | null {
+  const file = path.join(process.cwd(), "surveys", `${slug}.md`);
+  try {
+    if (fs.existsSync(file)) return parseSurvey(fs.readFileSync(file, "utf-8")).title.replace(/\n+/g, " · ");
+  } catch {
+    // 문항 파일이 깨져 있으면 슬러그만 보여 준다
+  }
+  return prizeSurveyFor(slug)?.title ?? null;
 }
 
 export default async function SurveysPage() {
@@ -86,10 +101,10 @@ export default async function SurveysPage() {
                 </div>
                 <ChevronRight className="h-4 w-4 text-gray-600 group-hover:text-white" />
               </div>
-              <div className="text-sm text-gray-500 mb-1">설문 슬러그</div>
-              <h2 className="text-base font-semibold text-white truncate mb-4">
-                {g.slug}
+              <h2 className="text-base font-semibold text-white line-clamp-2 break-keep">
+                {surveyTitle(g.slug) ?? g.slug}
               </h2>
+              <div className="text-xs text-gray-500 font-mono truncate mt-1 mb-4">{g.slug}</div>
 
               <dl className="grid grid-cols-2 gap-3 text-xs">
                 <div>

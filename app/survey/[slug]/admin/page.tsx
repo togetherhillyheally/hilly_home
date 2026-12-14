@@ -16,6 +16,7 @@ import {
   fetchSurveyStatus,
   type SurveyResponseRow,
 } from "@/lib/supabase";
+import { prizeSurveyFor } from "@/lib/stamp-briefs";
 import SurveyAdminTabs from "./SurveyAdminTabs";
 import CloseToggle from "./CloseToggle";
 
@@ -45,10 +46,10 @@ export default async function SurveyAdminPage({
     notFound();
   }
 
+  // 경품 신청(prize-…)은 문항 파일이 없어서 행사 설정으로 설문 모양을 만든다
   const filePath = path.join(SURVEY_DIR, `${slug}.md`);
-  if (!fs.existsSync(filePath)) notFound();
-  const md = fs.readFileSync(filePath, "utf-8");
-  const survey = parseSurvey(md);
+  const survey = fs.existsSync(filePath) ? parseSurvey(fs.readFileSync(filePath, "utf-8")) : prizeSurveyFor(slug);
+  if (!survey) notFound();
 
   let responses: SurveyResponseRow[] = [];
   let fetchError: string | null = null;

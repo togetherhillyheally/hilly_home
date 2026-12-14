@@ -1,3 +1,5 @@
+import type { Survey } from "@/lib/survey-parser";
+
 /**
  * 점수지도 행사 안내 (2026-12-08) — 지도 하나에 행사 계획서 하나.
  * 공개 페이지 /e/[slug] 에서 지도와 함께 보여 준다(로그인 없이 링크로 공유). 키는 주소에 쓰는 slug.
@@ -64,6 +66,42 @@ export type StampBrief = {
 /** 경품 신청이 survey_responses 에 쌓이는 survey_slug */
 export function prizeSurveySlug(slug: string): string {
   return `prize-${slug}`;
+}
+
+/** survey_slug(prize-…) 로 경품 신청을 설문 모양으로 — 설문 응답 화면이 문항 파일 없이 그대로 보여 준다 */
+export function prizeSurveyFor(surveySlug: string): Survey | null {
+  if (!surveySlug.startsWith("prize-")) return null;
+  const form = STAMP_BRIEFS[surveySlug.slice("prize-".length)]?.prizeForm;
+  if (!form) return null;
+  const colors = Array.from(new Set(form.items.flatMap((i) => (i.colors ?? []).map((c) => c.label))));
+  const sizes = Array.from(new Set(form.items.flatMap((i) => i.sizes)));
+  return {
+    title: form.title,
+    intro: form.lead,
+    sections: [
+      {
+        number: "1",
+        title: "상품",
+        questions: [
+          { id: "item", type: "choice", text: "상품", options: form.items.map((i) => i.label) },
+          { id: "color", type: "choice", text: "색", options: colors },
+          { id: "size", type: "choice", text: "사이즈", options: sizes },
+        ],
+      },
+      {
+        number: "2",
+        title: "받을 곳",
+        questions: [
+          { id: "name", type: "text", text: "받는 분 이름" },
+          { id: "phone", type: "text", text: "휴대폰 번호" },
+          { id: "postal_code", type: "text", text: "우편번호" },
+          { id: "address1", type: "text", text: "주소" },
+          { id: "address2", type: "text", text: "동, 호수" },
+          { id: "note", type: "text", text: "배송 메모" },
+        ],
+      },
+    ],
+  };
 }
 
 export const STAMP_BRIEFS: Record<string, StampBrief> = {
