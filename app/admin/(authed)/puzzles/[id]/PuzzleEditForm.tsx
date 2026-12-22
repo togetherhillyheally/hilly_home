@@ -1,5 +1,6 @@
 "use client";
 
+import { compressImageFile } from "@/lib/compress-image";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Grid3x3, Loader2, Save, Upload } from "lucide-react";
@@ -149,7 +150,8 @@ export default function PuzzleEditForm({
     setUploading(true);
     try {
       const fd = new FormData();
-      fd.append("file", file);
+      // 올리기 전에 줄인다(긴 변 2048) (2026-12-22)
+      fd.append("file", await compressImageFile(file));
       const res = await fetch(`/api/admin/puzzles/${puzzle.id}/image`, {
         method: "POST",
         body: fd,

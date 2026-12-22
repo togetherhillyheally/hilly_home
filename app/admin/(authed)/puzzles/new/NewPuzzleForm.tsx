@@ -1,5 +1,6 @@
 "use client";
 
+import { compressImageFile } from "@/lib/compress-image";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2, Upload } from "lucide-react";
@@ -57,7 +58,8 @@ export default function NewPuzzleForm() {
     startSubmit(async () => {
       try {
         const fd = new FormData();
-        fd.append("file", file);
+        // 올리기 전에 줄인다(긴 변 2048) — 고른 파일 그대로 올리면 8MB 가 저장소에 남고 앱이 그것을 그대로 받는다 (2026-12-22)
+        fd.append("file", await compressImageFile(file));
         fd.append("name", name.trim());
         if (description.trim()) fd.append("description", description.trim());
         if (reward.trim()) fd.append("reward_description", reward.trim());
