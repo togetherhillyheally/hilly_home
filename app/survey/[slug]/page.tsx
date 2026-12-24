@@ -10,6 +10,9 @@ import SurveyClient from "./survey-client";
 
 const SURVEY_DIR = path.join(process.cwd(), "surveys");
 
+/** 전용 공유 그림이 있는 설문 */
+const OWN_OG_IMAGE = new Set(["jigi-house"]);
+
 export async function generateStaticParams() {
   if (!fs.existsSync(SURVEY_DIR)) return [];
   return fs
@@ -30,8 +33,16 @@ export async function generateMetadata({
   const survey = parseSurvey(md);
   // 카톡·SNS 공유 미리보기 — 가로 1200×630 이미지 (로고만 쓰면 카톡에서 잘림, 2026-11-10)
   const title = survey.title.replace(/\n+/g, " · ");
-  const description = survey.intro?.split("\n").find((l) => l.trim())?.trim() ?? "설문에 참여해 주세요";
-  const image = { url: "/images/og-survey.png", width: 1200, height: 630 };
+  // 설명은 인사말("안녕하세요…")과 소제목·목록 줄을 건너뛴 첫 문장 (2026-12-24)
+  const description =
+    survey.intro
+      ?.split("\n")
+      .map((l) => l.trim())
+      .find((l) => l && !/^안녕하세요/.test(l) && !/^(##|-|\|)/.test(l)) ?? "설문에 참여해 주세요";
+  // 설문 전용 그림: public/images/og-survey-<slug>.png (1200×630) 을 넣고 OWN_OG_IMAGE 에 slug 를 적는다.
+  // 서버 함수에선 public 폴더를 fs 로 못 볼 수 있어 목록으로 둔다.
+  const imageUrl = OWN_OG_IMAGE.has(slug) ? `/images/og-survey-${slug}.png` : "/images/og-survey.png";
+  const image = { url: imageUrl, width: 1200, height: 630 };
   return {
     title: `${title} | Hilly Heally`,
     description,
