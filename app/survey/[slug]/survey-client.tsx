@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { CheckCircle2, Loader2 } from "lucide-react";
@@ -92,16 +92,14 @@ export default function SurveyClient({ survey, slug }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-[#08080f] text-gray-100">
-      {/* Aurora background */}
+    <div className="min-h-screen bg-[#F6F4EC] text-stone-800">
+      {/* 밝은 자연 톤 배경 (2026-12-23) */}
       <div className="pointer-events-none fixed inset-0 -z-0">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[600px] bg-[radial-gradient(ellipse_at_center,rgba(251,146,60,0.10),transparent_65%)]" />
-        <div className="absolute top-10 right-0 w-[500px] h-[400px] bg-[radial-gradient(ellipse_at_top_right,rgba(236,72,153,0.08),transparent_60%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:72px_72px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[520px] bg-[radial-gradient(ellipse_at_center,rgba(16,122,87,0.10),transparent_65%)]" />
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-[#08080f]/80 backdrop-blur-md border-b border-white/5">
+      <header className="sticky top-0 z-50 bg-[#F6F4EC]/85 backdrop-blur-md border-b border-stone-200">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center">
             <Image
@@ -114,12 +112,12 @@ export default function SurveyClient({ survey, slug }: Props) {
           </Link>
           {!submitted && (
             <div className="flex items-center gap-3">
-              <span className="text-xs text-gray-400 tabular-nums">
+              <span className="text-xs text-stone-500 tabular-nums">
                 {answeredCount}/{visibleQuestions.length}
               </span>
-              <div className="w-24 sm:w-40 h-1.5 rounded-full bg-white/5 overflow-hidden">
+              <div className="w-24 sm:w-40 h-1.5 rounded-full bg-stone-200 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-orange-400 to-pink-500 transition-[width] duration-300"
+                  className="h-full bg-emerald-600 transition-[width] duration-300"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -135,14 +133,14 @@ export default function SurveyClient({ survey, slug }: Props) {
           <>
             <div className="mb-12 text-center">
               <h1 className="text-3xl lg:text-4xl font-bold mb-3 leading-tight whitespace-pre-line">
-                <span className="bg-gradient-to-r from-orange-300 via-orange-400 to-pink-500 bg-clip-text text-transparent">
+                <span className="text-emerald-900">
                   {survey.title}
                 </span>
               </h1>
               {survey.intro ? (
                 <IntroBlock intro={survey.intro} />
               ) : (
-                <p className="text-sm text-gray-400">
+                <p className="text-sm text-stone-500">
                   자유롭게 생각나는대로 답해주세요. 어려운 질문엔 답을 안 써도
                   돼요.
                 </p>
@@ -153,13 +151,13 @@ export default function SurveyClient({ survey, slug }: Props) {
               {survey.sections.map((section) => (
                 <section
                   key={section.number}
-                  className="rounded-2xl border border-white/10 bg-white/[0.045] backdrop-blur-sm p-6 lg:p-8"
+                  className="rounded-2xl border border-stone-200 bg-white shadow-sm p-6 lg:p-8"
                 >
                   <h2 className="text-xl font-bold mb-7 flex items-baseline gap-2">
-                    <span className="text-orange-400 tabular-nums text-base">
+                    <span className="text-emerald-700 tabular-nums text-base">
                       {section.number.padStart(2, "0")}
                     </span>
-                    <span className="text-white">{section.title}</span>
+                    <span className="text-stone-900">{section.title}</span>
                   </h2>
 
                   <div className="space-y-9">
@@ -180,7 +178,7 @@ export default function SurveyClient({ survey, slug }: Props) {
 
             <div className="mt-10 flex flex-col items-center gap-3">
               {error && (
-                <p className="text-sm text-red-400 text-center" role="alert">
+                <p className="text-sm text-red-600 text-center" role="alert">
                   {error}
                 </p>
               )}
@@ -190,8 +188,8 @@ export default function SurveyClient({ survey, slug }: Props) {
                 disabled={submitting || answeredCount === 0 || missingIds.length > 0}
                 className={cn(
                   "inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full font-medium text-sm",
-                  "bg-gradient-to-r from-orange-400 to-pink-500 text-white shadow-lg shadow-orange-500/20",
-                  "transition-all hover:scale-[1.02] hover:shadow-orange-500/30",
+                  "bg-emerald-700 text-white shadow-md shadow-emerald-900/15",
+                  "transition-all hover:scale-[1.02] hover:bg-emerald-800",
                   "disabled:opacity-40 disabled:hover:scale-100 disabled:cursor-not-allowed",
                 )}
               >
@@ -199,12 +197,12 @@ export default function SurveyClient({ survey, slug }: Props) {
                 {submitting ? "제출 중…" : "응답 제출하기"}
               </button>
               {missingIds.length > 0 ? (
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-stone-500">
                   <span className="text-red-500 font-bold">*</span> 필수 질문{" "}
                   {missingIds.length}개에 답하면 제출할 수 있어요
                 </p>
               ) : (
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-stone-500">
                   답변한 항목만 저장돼요 ({answeredCount}/{visibleQuestions.length})
                 </p>
               )}
@@ -219,23 +217,76 @@ export default function SurveyClient({ survey, slug }: Props) {
 function SubmittedView() {
   return (
     <div className="py-20 text-center">
-      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-orange-400/20 to-pink-500/20 border border-orange-400/30 mb-6">
-        <CheckCircle2 className="h-8 w-8 text-orange-300" />
+      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 mb-6">
+        <CheckCircle2 className="h-8 w-8 text-emerald-700" />
       </div>
       <h1 className="text-3xl lg:text-4xl font-bold mb-4">
-        <span className="bg-gradient-to-r from-orange-300 via-orange-400 to-pink-500 bg-clip-text text-transparent">
+        <span className="text-emerald-900">
           응답 감사합니다
         </span>
       </h1>
-      <p className="text-gray-400 mb-10">
+      <p className="text-stone-600 mb-10">
         소중한 피드백을 잘 받았습니다. 더 좋은 힐리힐리로 보답할게요.
       </p>
       <Link
         href="/"
-        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium border border-white/10 hover:border-orange-400/40 hover:text-orange-300 transition-colors"
+        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium border border-stone-300 text-stone-700 hover:border-emerald-600 hover:text-emerald-800 transition-colors"
       >
         홈으로 돌아가기
       </Link>
+    </div>
+  );
+}
+
+/**
+ * 인트로 글 — 빈 줄로 문단을 나누고, "## " 는 작은 제목, "- " 는 점 목록으로 그린다.
+ * 한 덩어리 글로 보이면 읽기 어려워서(2026-12-24) 문단 사이를 띄운다.
+ */
+function IntroText({ content }: { content: string }) {
+  const paras = content.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return (
+    <div className="space-y-5">
+      {paras.map((para, pi) => {
+        const lines = para.split("\n").map((l) => l.trim()).filter(Boolean);
+        const nodes: ReactNode[] = [];
+        let list: string[] = [];
+        const flush = () => {
+          if (list.length === 0) return;
+          nodes.push(
+            <ul key={`ul-${nodes.length}`} className="space-y-2.5">
+              {list.map((item, li) => (
+                <li key={li} className="flex gap-3">
+                  <span className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>,
+          );
+          list = [];
+        };
+        lines.forEach((line, li) => {
+          if (line.startsWith("- ")) {
+            list.push(line.slice(2));
+            return;
+          }
+          flush();
+          if (line.startsWith("## ")) {
+            nodes.push(
+              <h3 key={`h-${li}`} className="text-[0.95rem] font-bold text-emerald-800">
+                {line.slice(3)}
+              </h3>,
+            );
+          } else {
+            nodes.push(<p key={`p-${li}`}>{line}</p>);
+          }
+        });
+        flush();
+        return (
+          <div key={pi} className="space-y-2.5">
+            {nodes}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -276,21 +327,19 @@ function IntroBlock({ intro }: { intro: string }) {
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.045] backdrop-blur-sm p-6 lg:p-8 text-left text-base text-gray-100 leading-[1.75] space-y-4">
+    <div className="mt-6 rounded-2xl border border-stone-200 bg-white shadow-sm p-6 lg:p-8 text-left text-[1.05rem] text-stone-800 leading-[1.8] space-y-4 break-keep">
       {blocks.map((b, idx) =>
         b.kind === "text" ? (
-          <div key={idx} className="whitespace-pre-wrap">
-            {b.content}
-          </div>
+          <IntroText key={idx} content={b.content} />
         ) : (
           <div key={idx} className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
-              <thead className="bg-white/[0.04] text-gray-300 text-xs">
+              <thead className="bg-stone-50 text-stone-600 text-xs">
                 <tr>
                   {b.rows[0].map((h, ci) => (
                     <th
                       key={ci}
-                      className="text-left px-3 py-2 font-semibold border-b border-white/10"
+                      className="text-left px-3 py-2 font-semibold border-b border-stone-200"
                     >
                       {h}
                     </th>
@@ -299,11 +348,11 @@ function IntroBlock({ intro }: { intro: string }) {
               </thead>
               <tbody>
                 {b.rows.slice(1).map((r, ri) => (
-                  <tr key={ri} className="border-b border-white/5">
+                  <tr key={ri} className="border-b border-stone-100">
                     {r.map((c, ci) => (
                       <td
                         key={ci}
-                        className="px-3 py-2 text-gray-200 tabular-nums"
+                        className="px-3 py-2 text-stone-700 tabular-nums"
                       >
                         {c}
                       </td>
@@ -335,9 +384,9 @@ function QuestionField({
   return (
     <div
       id={`q-${question.id}`}
-      className={cn(missing && "rounded-xl ring-1 ring-red-500/60 bg-red-500/[0.04] p-3 -m-3")}
+      className={cn(missing && "rounded-xl ring-1 ring-red-400 bg-red-50 p-3 -m-3")}
     >
-      <label className="block text-[17px] font-semibold text-white leading-snug mb-3.5">
+      <label className="block text-[17px] font-semibold text-stone-900 leading-snug mb-3.5">
         {question.text}
         {marksRequired &&
           (question.required ? (
@@ -345,10 +394,10 @@ function QuestionField({
               *
             </span>
           ) : (
-            <span className="ml-1.5 text-xs font-normal text-gray-400">(선택)</span>
+            <span className="ml-1.5 text-xs font-normal text-stone-400">(선택)</span>
           ))}
         {question.type === "choice" && question.multi && (
-          <span className="ml-1.5 text-xs font-normal text-gray-400">(여러 개 선택 가능)</span>
+          <span className="ml-1.5 text-xs font-normal text-stone-400">(여러 개 선택 가능)</span>
         )}
       </label>
       {question.type === "scale" && (
@@ -364,14 +413,14 @@ function QuestionField({
             onChange={(e) => onChange(e.target.value || null)}
             placeholder="자유롭게 적어주세요"
             rows={6}
-            className="min-h-[168px] leading-relaxed bg-white/[0.07] border-white/20 text-base md:text-base text-white placeholder:text-gray-500 focus-visible:ring-orange-400/50"
+            className="min-h-[168px] leading-relaxed bg-white border-stone-300 text-base md:text-base text-stone-900 placeholder:text-stone-400 focus-visible:ring-emerald-600/40"
           />
         ) : (
           <Input
             value={typeof value === "string" ? value : ""}
             inputMode={/전화번호/.test(question.text) ? "tel" : undefined}
             onChange={(e) => onChange(e.target.value || null)}
-            className="bg-white/[0.07] border-white/20 text-base md:text-base text-white placeholder:text-gray-500 focus-visible:ring-orange-400/50"
+            className="bg-white border-stone-300 text-base md:text-base text-stone-900 placeholder:text-stone-400 focus-visible:ring-emerald-600/40"
           />
         ))}
     </div>
@@ -406,8 +455,8 @@ function ScaleField({
               className={cn(
                 "sm:flex-1 min-h-11 px-3 py-2 rounded-lg text-[15px] font-medium transition-all border",
                 active
-                  ? "bg-gradient-to-r from-orange-400 to-pink-500 text-white border-transparent shadow-md shadow-orange-500/20"
-                  : "bg-white/[0.07] border-white/20 text-gray-50 hover:border-orange-400/60 hover:bg-white/[0.1]",
+                  ? "bg-emerald-700 text-white border-emerald-700 shadow-sm"
+                  : "bg-white border-stone-300 text-stone-800 hover:border-emerald-600 hover:bg-emerald-50",
               )}
             >
               {label}
@@ -432,8 +481,8 @@ function ScaleField({
                 "min-w-[44px] h-11 px-3 rounded-lg text-[15px] font-medium tabular-nums transition-all",
                 "border",
                 active
-                  ? "bg-gradient-to-r from-orange-400 to-pink-500 text-white border-transparent shadow-md shadow-orange-500/20"
-                  : "bg-white/[0.07] border-white/20 text-gray-50 hover:border-orange-400/60 hover:bg-white/[0.1]",
+                  ? "bg-emerald-700 text-white border-emerald-700 shadow-sm"
+                  : "bg-white border-stone-300 text-stone-800 hover:border-emerald-600 hover:bg-emerald-50",
               )}
             >
               {n}
@@ -442,7 +491,7 @@ function ScaleField({
         })}
       </div>
       {(question.minLabel || question.maxLabel) && (
-        <div className="flex justify-between text-xs text-gray-400 mt-2 px-1">
+        <div className="flex justify-between text-xs text-stone-500 mt-2 px-1">
           <span>{question.minLabel ?? ""}</span>
           <span>{question.maxLabel ?? ""}</span>
         </div>
@@ -479,8 +528,8 @@ function ChoiceField({
             className={cn(
               "px-4 min-h-11 py-2 rounded-lg text-[15px] font-medium text-left transition-all border",
               active
-                ? "bg-gradient-to-r from-orange-400 to-pink-500 text-white border-transparent shadow-md shadow-orange-500/20"
-                : "bg-white/[0.07] border-white/20 text-gray-50 hover:border-orange-400/60 hover:bg-white/[0.1]",
+                ? "bg-emerald-700 text-white border-emerald-700 shadow-sm"
+                : "bg-white border-stone-300 text-stone-800 hover:border-emerald-600 hover:bg-emerald-50",
             )}
           >
             {opt}

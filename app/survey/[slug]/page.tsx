@@ -70,8 +70,8 @@ function ClosedView({
   reason: string | null;
 }) {
   return (
-    <div className="min-h-screen bg-[#08080f] text-gray-100 flex flex-col">
-      <header className="sticky top-0 z-50 bg-[#08080f]/80 backdrop-blur-md border-b border-white/5">
+    <div className="min-h-screen bg-[#F6F4EC] text-stone-800 flex flex-col">
+      <header className="sticky top-0 z-50 bg-[#F6F4EC]/85 backdrop-blur-md border-b border-stone-200">
         <div className="container mx-auto px-4 h-16 flex items-center">
           <Link href="/" className="flex items-center">
             <Image
@@ -86,25 +86,25 @@ function ClosedView({
       </header>
       <main className="flex-1 flex items-center justify-center px-4">
         <div className="max-w-md text-center py-16">
-          <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-emerald-500/10 flex items-center justify-center">
-            <CheckCircle2 className="h-8 w-8 text-emerald-400" />
+          <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-emerald-50 flex items-center justify-center">
+            <CheckCircle2 className="h-8 w-8 text-emerald-700" />
           </div>
           <h1 className="text-2xl font-bold mb-3 whitespace-pre-line">
             {title}
           </h1>
-          <p className="text-gray-300 text-base mb-2">
+          <p className="text-stone-700 text-base mb-2">
             모집이 마감되었습니다.
           </p>
           {reason ? (
-            <p className="text-gray-500 text-sm mb-8">{reason}</p>
+            <p className="text-stone-500 text-sm mb-8">{reason}</p>
           ) : (
-            <p className="text-gray-500 text-sm mb-8">
+            <p className="text-stone-500 text-sm mb-8">
               관심 가져주셔서 감사합니다.
             </p>
           )}
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium border border-white/10 hover:border-orange-400/40 hover:text-orange-300 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium border border-stone-300 text-stone-700 hover:border-emerald-600 hover:text-emerald-800 transition-colors"
           >
             홈으로 돌아가기
           </Link>
